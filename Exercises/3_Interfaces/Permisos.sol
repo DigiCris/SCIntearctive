@@ -8,11 +8,17 @@ contract Permisos is Ownable {
 
     mapping (address => bool) public blacklist;
     IERC20 public token;
+    address public ICO;
+
 
     event BlacklistSet(address indexed  whoSet, address indexed whoWasSet);
     event TokenSet(IERC20 token);
 
     constructor() Ownable(msg.sender) {}
+
+    function setICO(address _ICO) external onlyOwner {
+        ICO = _ICO;
+    }
 
     function setToken(IERC20 _token) external onlyOwner{
         token = _token;
@@ -26,7 +32,7 @@ contract Permisos is Ownable {
 
     function hasMoreThan100Tokens(address _addr) public view returns (bool _hasOrNot) {
         uint256 balance = token.balanceOf(_addr);
-        return balance > 100 ? true: false;
+        return balance > (100 * 10**18) ? true: false;
     }
 
     function isBlacklisted(address _addr) public view returns (bool) {
@@ -34,6 +40,9 @@ contract Permisos is Ownable {
     }
 
     function hasPermision(address _addr) external view returns (bool _permision) {
+        if(_addr == ICO) {
+            return true;
+        }
         if (hasMoreThan100Tokens(_addr) || isBlacklisted(_addr)){
             return false;
         } else {

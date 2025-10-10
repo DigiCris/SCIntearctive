@@ -2,6 +2,7 @@
 pragma solidity >0.8.0;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "Oracle.sol";
 
 contract ICO {
 
@@ -12,10 +13,11 @@ contract ICO {
 
     IERC20 immutable public token;
     uint256 immutable public price;
+    Oracle public oracule;
 
-    constructor(IERC20 _token, uint256 _price) {
+    constructor(IERC20 _token) {
         token = _token;
-        price = _price;
+        price = oracule.dataFeed();
     }
 
     function buy() external payable {
